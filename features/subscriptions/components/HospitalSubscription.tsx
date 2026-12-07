@@ -44,7 +44,7 @@ export function HospitalSubscription({ state }: { state: HospitalSubscriptionSta
   const [refreshing, startRefresh] = useTransition();
   const { subscription: sub, plans, payments_enabled: paymentsEnabled, pending_payment: pending } = state;
 
-  const noSubscription = sub.status === null && sub.trial_available;
+  const noSubscription = sub.status === "INACTIVE";
   const hasPaidAhead = sub.paid_ahead;
   const trialEligible = sub.trial_available;
 
@@ -155,7 +155,7 @@ export function HospitalSubscription({ state }: { state: HospitalSubscriptionSta
         ) : (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {plans.map((plan) => {
-              const isCurrent = sub.plan?.id === plan.id && sub.status !== null;
+              const isCurrent = sub.plan?.id === plan.id && sub.status !== "INACTIVE";
               const needsPayment = !(sub.trial_available && plan.trial_months > 0);
               const best = plans.reduce((a, b) => (b.discount_percent > a.discount_percent ? b : a), plans[0]);
               return (

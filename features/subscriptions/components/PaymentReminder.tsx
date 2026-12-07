@@ -52,6 +52,9 @@ function describe(sub: SubscriptionSummary): Display {
   const reminder = sub.payment_reminder;
   if (!reminder) {
     // No subscription record yet (perhaps a first payment in flight or failed).
+    if (sub.status === "INACTIVE") {
+      return { label: "Choose a Subscription Plan", short: "Choose plan", detail: "Required to use the dashboard", tone: "danger", icon: "card" };
+    }
     if (sub.status === "PAYMENT_PENDING") {
       return { label: "Payment Pending", short: "Pending", detail: "Waiting for Razorpay to confirm", tone: "warning", icon: "clock" };
     }

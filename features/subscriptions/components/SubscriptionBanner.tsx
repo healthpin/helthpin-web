@@ -14,7 +14,7 @@ export function SubscriptionBanner({ sub }: { sub: SubscriptionSummary | null })
   let urgent = false;
   const paidAhead = sub.paid_ahead;
 
-  if (sub.status === null) {
+  if (sub.status === "INACTIVE") {
     message = "Activate your Health Pin subscription: start a free trial today, no payment needed.";
   } else if (!sub.has_access) {
     urgent = true;
@@ -33,7 +33,7 @@ export function SubscriptionBanner({ sub }: { sub: SubscriptionSummary | null })
     >
       <p className="font-medium">{message}</p>
       <Link href="/hospital/subscription" className="shrink-0 rounded-lg bg-brand px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-hover">
-        {sub.status === null ? "View plans" : "Manage subscription"}
+        {sub.status === "INACTIVE" ? "View plans" : "Manage subscription"}
       </Link>
     </div>
   );
