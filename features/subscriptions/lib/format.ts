@@ -23,6 +23,7 @@ export function formatDateTime(iso: string | null): string {
 }
 
 export const STATUS_TONE: Record<SubscriptionStatus, string> = {
+  INACTIVE: "bg-surface-high text-muted",
   TRIAL_ACTIVE: "bg-accent-soft text-accent-ink",
   ACTIVE: "bg-success-soft text-success",
   EXPIRED: "bg-surface-high text-muted",

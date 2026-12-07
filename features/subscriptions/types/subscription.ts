@@ -1,4 +1,4 @@
-export type SubscriptionStatus = "TRIAL_ACTIVE" | "ACTIVE" | "EXPIRED" | "PAYMENT_PENDING" | "PAYMENT_FAILED" | "CANCELLED";
+export type SubscriptionStatus = "INACTIVE" | "TRIAL_ACTIVE" | "ACTIVE" | "EXPIRED" | "PAYMENT_PENDING" | "PAYMENT_FAILED" | "CANCELLED";
 export type PaymentStatus = "CREATED" | "PENDING" | "PAID" | "FAILED";
 export type GatewayMode = "test" | "live";
 
@@ -22,7 +22,7 @@ export interface AdminPlan extends Plan {
 }
 
 export interface SubscriptionSummary {
-  status: SubscriptionStatus | null;
+  status: SubscriptionStatus;
   status_label: string;
   has_access: boolean;
   /** Hospital-level: true only before the hospital's first-ever activation. */
