@@ -26,6 +26,15 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </div>
       )}
       <LoginForm next={next} />
+      <p className="mt-6 text-center text-sm text-muted">
+        Don&apos;t have an account?{" "}
+        <a
+          href="https://www.healthpin.in/register-your-hospital"
+          className="font-semibold text-brand underline-offset-4 hover:underline"
+        >
+          Sign Up
+        </a>
+      </p>
     </AuthLayout>
   );
 }
