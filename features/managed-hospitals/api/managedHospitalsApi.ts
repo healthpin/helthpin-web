@@ -5,6 +5,7 @@ import { toQueryString } from "@/lib/forms";
 
 import type {
   DirectoryMatch,
+  HospitalRowDetail,
   HospitalQuery,
   MainAdminDashboard,
   ManagedHospitalDetail,
@@ -25,6 +26,11 @@ export function listHospitals(accessToken: string, query: HospitalQuery): Promis
 
 export async function getHospital(accessToken: string, id: number): Promise<ManagedHospitalDetail> {
   return (await djangoFetch<{ hospital: ManagedHospitalDetail }>(`${BASE}${id}/`, { accessToken })).hospital;
+}
+
+/** One of their hospitals by directory id, also without a login account. */
+export async function getDirectoryHospital(accessToken: string, directoryId: number): Promise<HospitalRowDetail> {
+  return (await djangoFetch<{ hospital: HospitalRowDetail }>(`${BASE}directory/${directoryId}/`, { accessToken })).hospital;
 }
 
 /** Creates a hospital, or edits it when `id` is given. */

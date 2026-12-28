@@ -48,7 +48,8 @@ export async function resetMainAdminPasswordAction(id: number, _previous: FormSt
   }
   try {
     await withAdminToken((token) => setMainAdminPassword(token, id, password));
-    return { successAt: Date.now(), successMessage: "Password reset. The admin has been signed out." };
+    refresh(id);
+    return { successAt: Date.now() };
   } catch (error) {
     return toFormState(error);
   }

@@ -7,6 +7,11 @@ import { getTokenExpiry } from "./jwt";
  */
 export const ACCESS_COOKIE = "hp_admin_access";
 export const REFRESH_COOKIE = "hp_admin_refresh";
+/**
+ * The Super Admin's own refresh token while they work as a Main Admin
+ * ("Login as Admin"). Only read to return to that session.
+ */
+export const RETURN_COOKIE = "hp_admin_return";
 
 export interface SessionTokens {
   access: string;
@@ -31,20 +36,26 @@ function secondsUntil(token: string, fallback: number): number {
   return Math.max(0, Math.floor(exp - Date.now() / 1000));
 }
 
-/** Cookies for a fresh session; each lives exactly as long as its token. */
-export function sessionCookies(tokens: SessionTokens): CookieToSet[] {
+/** Lives exactly as long as its token. */
+function tokenCookie(name: string, token: string, fallback: number): CookieToSet {
   const secure = process.env.NODE_ENV === "production";
-  const base = { httpOnly: true, secure, sameSite: "lax", path: "/" } as const;
+  return {
+    name,
+    value: token,
+    options: { httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: secondsUntil(token, fallback) },
+  };
+}
+
+const REFRESH_SECONDS = 7 * 24 * 3600;
+
+/** Cookies for a fresh session. */
+export function sessionCookies(tokens: SessionTokens): CookieToSet[] {
   return [
-    {
-      name: ACCESS_COOKIE,
-      value: tokens.access,
-      options: { ...base, maxAge: secondsUntil(tokens.access, 15 * 60) },
-    },
-    {
-      name: REFRESH_COOKIE,
-      value: tokens.refresh,
-      options: { ...base, maxAge: secondsUntil(tokens.refresh, 7 * 24 * 3600) },
-    },
+    tokenCookie(ACCESS_COOKIE, tokens.access, 15 * 60),
+    tokenCookie(REFRESH_COOKIE, tokens.refresh, REFRESH_SECONDS),
   ];
+}
+
+export function returnCookie(refreshToken: string): CookieToSet {
+  return tokenCookie(RETURN_COOKIE, refreshToken, REFRESH_SECONDS);
 }

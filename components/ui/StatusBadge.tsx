@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils/cn";
 
-export function StatusBadge({ active }: { active: boolean }) {
+/** `active` null: the hospital has no login account. */
+export function StatusBadge({ active }: { active: boolean | null }) {
   return (
     <span
       className={cn(
@@ -9,7 +10,7 @@ export function StatusBadge({ active }: { active: boolean }) {
       )}
     >
       <span aria-hidden="true" className={cn("size-1.5 rounded-full", active ? "bg-success" : "bg-subtle")} />
-      {active ? "Active" : "Inactive"}
+      {active === null ? "No login yet" : active ? "Active" : "Inactive"}
     </span>
   );
 }

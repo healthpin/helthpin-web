@@ -10,7 +10,7 @@ import { StatCard } from "@/features/dashboard/components/StatCard";
 import { StatGrid } from "@/features/dashboard/components/StatGrid";
 import type { DashboardStat } from "@/features/dashboard/types/stats";
 import { getDashboard } from "@/features/managed-hospitals/api/managedHospitalsApi";
-import { HospitalTable } from "@/features/managed-hospitals/components/HospitalTable";
+import { HospitalTable, managedHospitalHref } from "@/features/managed-hospitals/components/HospitalTable";
 import { withMainAdminToken } from "@/lib/auth/mainAdminRequest";
 import { requireMainAdmin } from "@/lib/auth/session";
 
@@ -25,6 +25,7 @@ export default async function MainAdminDashboardPage() {
     { id: "total", label: "Total hospitals", value: totals.total, icon: "hospitals" },
     { id: "active", label: "Active hospitals", value: totals.active, icon: "active" },
     { id: "inactive", label: "Inactive hospitals", value: totals.inactive, icon: "inactive" },
+    { id: "no-login", label: "No login yet", value: totals.without_login, icon: "users" },
     { id: "recent", label: "Added in last 30 days", value: totals.added_last_30_days, icon: "recent" },
   ];
 
@@ -35,7 +36,7 @@ export default async function MainAdminDashboardPage() {
         description={`Welcome back, ${admin.name}.`}
         actions={<AddHospitalLink />}
       />
-      <StatGrid>
+      <StatGrid columns={5}>
         {stats.map((stat) => (
           <StatCard key={stat.id} stat={stat} />
         ))}
@@ -51,7 +52,7 @@ export default async function MainAdminDashboardPage() {
           )}
         </div>
         {recent.length > 0 ? (
-          <HospitalTable hospitals={recent} hrefFor={(hospital) => `${HOSPITALS}/${hospital.id}`} />
+          <HospitalTable hospitals={recent} hrefFor={managedHospitalHref} />
         ) : (
           <EmptyState
             icon={BuildingIcon}

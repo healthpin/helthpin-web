@@ -22,3 +22,18 @@ export async function refreshSessionTokens(refreshToken: string): Promise<Sessio
   if (!data.access || !data.refresh) throw new Error("Token refresh returned no tokens.");
   return { access: data.access, refresh: data.refresh };
 }
+
+// Concurrent requests (e.g. prefetches) arriving with the same expired token
+// share one refresh: refresh tokens rotate, so a second refresh would fail.
+const inFlight = new Map<string, Promise<SessionTokens>>();
+
+export function refreshOnce(refreshToken: string): Promise<SessionTokens> {
+  let pending = inFlight.get(refreshToken);
+  if (!pending) {
+    pending = refreshSessionTokens(refreshToken);
+    inFlight.set(refreshToken, pending);
+    // Keep the result briefly for stragglers, then forget it.
+    pending.finally(() => setTimeout(() => inFlight.delete(refreshToken), 10_000)).catch(() => {});
+  }
+  return pending;
+}

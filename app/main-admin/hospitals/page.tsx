@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { ListFilters } from "@/components/filters/ListFilters";
-import { STATUS_FILTER } from "@/components/filters/statusFilter";
+import { HOSPITAL_STATUS_FILTER } from "@/components/filters/statusFilter";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { BuildingIcon, PlusIcon, SearchIcon } from "@/components/ui/icons";
 import { Pagination } from "@/components/ui/Pagination";
 import { listHospitals } from "@/features/managed-hospitals/api/managedHospitalsApi";
-import { HospitalTable } from "@/features/managed-hospitals/components/HospitalTable";
+import { HospitalTable, managedHospitalHref } from "@/features/managed-hospitals/components/HospitalTable";
 import { PARTNER_CATEGORIES } from "@/features/partners/validation";
 import { withMainAdminToken } from "@/lib/auth/mainAdminRequest";
 import { requireMainAdmin } from "@/lib/auth/session";
@@ -36,7 +36,7 @@ export default async function MyHospitalsPage({ searchParams }: PageProps<"/main
     <>
       <PageHeader
         title="My Hospitals"
-        description="Hospitals added under your account."
+        description="Hospitals you added or that were assigned to you."
         actions={
           <ButtonLink href={`${BASE}/new`}>
             <PlusIcon width={18} height={18} />
@@ -49,18 +49,18 @@ export default async function MyHospitalsPage({ searchParams }: PageProps<"/main
           <ListFilters
             searchLabel="Search name, district, pincode or email"
             selects={[
-              STATUS_FILTER,
+              HOSPITAL_STATUS_FILTER,
               { name: "category", allLabel: "All types", options: toOptions(PARTNER_CATEGORIES) },
               { name: "state", allLabel: "All states", options: toOptions(data.states ?? []) },
             ]}
           />
         </div>
         {data.results.length > 0 ? (
-          <HospitalTable hospitals={data.results} hrefFor={(hospital) => `${BASE}/${hospital.id}`} />
+          <HospitalTable hospitals={data.results} hrefFor={managedHospitalHref} />
         ) : Object.values(filters).some(Boolean) ? (
           <EmptyState icon={SearchIcon} title="No matching hospitals" description="Try another search or clear the filters." />
         ) : (
-          <EmptyState icon={BuildingIcon} title="No hospitals yet" description="Hospitals you add will appear here." />
+          <EmptyState icon={BuildingIcon} title="No hospitals yet" description="Hospitals you add or are assigned will appear here." />
         )}
       </Card>
       <Pagination

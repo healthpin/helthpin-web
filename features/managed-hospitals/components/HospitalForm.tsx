@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils/cn";
 
 import { addHospitalAction, updateHospitalAction } from "../actions/hospitalActions";
 import { HOSPITAL_SECTIONS } from "../fields";
-import type { ManagedHospitalDetail } from "../types/hospital";
+import type { DirectoryMatch, ManagedHospitalDetail } from "../types/hospital";
 import { DirectoryPicker } from "./DirectoryPicker";
 
 const LIST = "/main-admin/hospitals";
@@ -26,14 +26,17 @@ const SOURCES = [
   { value: "directory", label: "Find in directory" },
 ] as const;
 
-/** Add a hospital, or edit one when `hospital` is given. Django validates. */
-export function HospitalForm({ hospital, states }: { hospital?: ManagedHospitalDetail; states: string[] }) {
+/**
+ * Add a hospital, or edit one when `hospital` is given. `listed` preselects a
+ * directory hospital that only needs a login. Django validates.
+ */
+export function HospitalForm({ hospital, listed, states }: { hospital?: ManagedHospitalDetail; listed?: DirectoryMatch; states: string[] }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState<FormState, FormData>(
     hospital ? updateHospitalAction.bind(null, hospital.id) : addHospitalAction,
     {},
   );
-  const [source, setSource] = useState<(typeof SOURCES)[number]["value"]>("new");
+  const [source, setSource] = useState<(typeof SOURCES)[number]["value"]>(listed ? "directory" : "new");
   // Empty required fields are caught before submitting, so a typed password isn't lost.
   const [missing, setMissing] = useState<Record<string, string>>({});
   const form = useRef<HTMLFormElement>(null);
@@ -104,7 +107,7 @@ export function HospitalForm({ hospital, states }: { hospital?: ManagedHospitalD
       {source === "directory" ? (
         <Section title="Hospital">
           <div className="sm:col-span-2">
-            <DirectoryPicker error={errors.hospital_directory_id} disabled={isPending} />
+            <DirectoryPicker initial={listed} error={errors.hospital_directory_id} disabled={isPending} />
           </div>
         </Section>
       ) : (

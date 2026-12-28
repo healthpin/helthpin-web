@@ -4,6 +4,20 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/utils/format";
 
 import type { MainAdmin } from "../types/mainAdmin";
+import { LoginAsButton } from "./LoginAsButton";
+import { ResetPasswordButton } from "./ResetPasswordButton";
+
+function RowActions({ admin }: { admin: MainAdmin }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 lg:flex-col lg:items-end lg:gap-1.5">
+      <Link href={`/manage-admins/${admin.id}/assign`} className="text-sm font-semibold text-brand hover:underline">
+        Assign Hospitals<span className="sr-only"> to {admin.name}</span>
+      </Link>
+      <ResetPasswordButton admin={admin} asLink />
+      <LoginAsButton admin={admin} asLink />
+    </div>
+  );
+}
 
 /** Table on wide screens, stacked rows on phones. Each row opens the admin. */
 export function MainAdminTable({ admins }: { admins: MainAdmin[] }) {
@@ -19,6 +33,7 @@ export function MainAdminTable({ admins }: { admins: MainAdmin[] }) {
               <th scope="col" className="px-4 py-3">Status</th>
               <th scope="col" className="px-4 py-3">Last sign-in</th>
               <th scope="col" className="px-4 py-3">Created</th>
+              <th scope="col" className="px-4 py-3"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -37,6 +52,7 @@ export function MainAdminTable({ admins }: { admins: MainAdmin[] }) {
                 <td className="px-4 py-3"><StatusBadge active={admin.is_active} /></td>
                 <td className="whitespace-nowrap px-4 py-3 text-muted">{admin.last_login ? formatDate(admin.last_login) : "Never"}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDate(admin.created_at)}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-right"><RowActions admin={admin} /></td>
               </tr>
             ))}
           </tbody>
@@ -56,6 +72,7 @@ export function MainAdminTable({ admins }: { admins: MainAdmin[] }) {
               </span>
               <StatusBadge active={admin.is_active} />
             </Link>
+            <div className="px-4 pb-4"><RowActions admin={admin} /></div>
           </li>
         ))}
       </ul>
