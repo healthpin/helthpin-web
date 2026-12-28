@@ -139,6 +139,17 @@ Admins, and lists the hospitals each one manages (`features/main-admins`). Main 
 same `/login` and use `/main-admin/...`: dashboard, My Hospitals, Add Hospital
 (`features/managed-hospitals`). They only ever get their own hospitals; Django enforces it.
 
+`/manage-admins/[id]/assign` lists every hospital in the directory (server-side paging, search and filters), assigns them to a Main Admin, moves them to another one or removes
+them, and shows the history. The selection survives paging and filtering.
+
+**Reset Password** (list and details page, `ResetPasswordButton`) asks for the new password twice, then for confirmation
+naming the admin. The details page shows when it was last reset and by whom.
+
+**Login as Admin** (same places): Django issues a separate, recorded session for the Main Admin (at most 2 hours), which
+replaces the session cookies. The Super Admin's own refresh token waits in a third httpOnly cookie, `hp_admin_return`, used
+only by **Return to Super Admin**, by sign-out, and when that session ends (`lib/auth/impersonation.ts`). The banner is shown
+when Django says the session is an impersonation, not from anything stored in the browser.
+
 ## Bulk Hospital Upload
 
 `/bulk-upload` (Super Admin) and `/main-admin/bulk-upload` share `features/hospital-imports`: template

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { AccessDenied } from "@/components/layout/AccessDenied";
 import { AppShell } from "@/components/layout/AppShell";
+import { ImpersonationBanner } from "@/features/main-admins/components/ImpersonationBanner";
 import { getMainAdminSession } from "@/lib/auth/session";
 
 /**
@@ -16,7 +17,11 @@ export default async function MainAdminLayout({ children }: { children: ReactNod
   if (session.status === "forbidden") return <AccessDenied homeHref="/" />;
 
   return (
-    <AppShell area="main-admin" account={{ name: session.account.name, detail: session.account.email }}>
+    <AppShell
+      area="main-admin"
+      account={{ name: session.account.name, detail: session.account.email }}
+      banner={session.account.impersonated && <ImpersonationBanner name={session.account.name} />}
+    >
       {children}
     </AppShell>
   );

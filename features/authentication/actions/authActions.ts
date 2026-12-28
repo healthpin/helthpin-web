@@ -4,7 +4,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { DjangoApiError } from "@/lib/api/django";
-import { ACCESS_COOKIE, REFRESH_COOKIE, sessionCookies } from "@/lib/auth/cookies";
+import { ACCESS_COOKIE, REFRESH_COOKIE, RETURN_COOKIE, sessionCookies } from "@/lib/auth/cookies";
+import { restoreSuperAdmin } from "@/lib/auth/impersonation";
 import { isPathAllowedFor, ROLE_HOME } from "@/lib/auth/roles";
 import { CHANGE_PASSWORD_URL } from "@/lib/auth/session";
 
@@ -57,6 +58,8 @@ export async function loginAction(
   }
 
   const cookieStore = await cookies();
+  // Never leave someone else's session to return to.
+  cookieStore.delete(RETURN_COOKIE);
   for (const cookie of sessionCookies(session)) {
     cookieStore.set(cookie.name, cookie.value, cookie.options);
   }
@@ -67,15 +70,23 @@ export async function loginAction(
   redirect(requested && isPathAllowedFor(role, requested) ? requested : ROLE_HOME[role]);
 }
 
-/** Sign out: revoke the refresh token on Django, then drop the cookies. */
+/**
+ * Sign out: revoke the refresh token on Django, then drop the cookies. During
+ * "Login as Admin" this also ends that and the Super Admin's own session.
+ */
 export async function logoutAction(): Promise<void> {
   const cookieStore = await cookies();
   const access = cookieStore.get(ACCESS_COOKIE)?.value;
   const refresh = cookieStore.get(REFRESH_COOKIE)?.value;
 
+  const returnToken = cookieStore.get(RETURN_COOKIE)?.value;
+
   cookieStore.delete(ACCESS_COOKIE);
   cookieStore.delete(REFRESH_COOKIE);
+  cookieStore.delete(RETURN_COOKIE);
   if (access && refresh) await logoutRequest(access, refresh);
+  const own = await restoreSuperAdmin(returnToken);
+  if (own) await logoutRequest(own.access, own.refresh);
 
   redirect("/login");
 }

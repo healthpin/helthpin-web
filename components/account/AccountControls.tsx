@@ -19,7 +19,8 @@ interface AccountControlsProps {
   passwordHint?: string;
   /** Server Actions, already bound to the account. */
   setActive: (active: boolean) => Promise<ActionResult>;
-  resetPassword: PasswordAction;
+  /** Leave out where the page has its own reset button. */
+  resetPassword?: PasswordAction;
 }
 
 /** Reset password and activate / deactivate, each with its own dialog. */
@@ -40,9 +41,11 @@ export function AccountControls({ name, isActive, deactivateNote, passwordHint, 
 
   return (
     <>
-      <Button variant="secondary" onClick={() => setDialog("password")}>
-        Reset password
-      </Button>
+      {resetPassword && (
+        <Button variant="secondary" onClick={() => setDialog("password")}>
+          Reset password
+        </Button>
+      )}
       <Button variant={isActive ? "danger" : "primary"} onClick={() => setDialog("status")}>
         {verb}
       </Button>
@@ -53,7 +56,7 @@ export function AccountControls({ name, isActive, deactivateNote, passwordHint, 
         title="Reset password"
         description={`Set a new password for ${name}. They will be signed out and must use the new one.`}
       >
-        {dialog === "password" && <PasswordForm action={resetPassword} hint={passwordHint} onDone={close} />}
+        {dialog === "password" && resetPassword && <PasswordForm action={resetPassword} hint={passwordHint} onDone={close} />}
       </Dialog>
 
       <Dialog open={dialog === "status"} onClose={close} title={`${verb} ${name}?`}>

@@ -12,8 +12,8 @@ const place = (hospital: DirectoryMatch) =>
   [hospital.location, hospital.district, hospital.state].filter(Boolean).join(", ") || "Location not provided";
 
 /** Finds an existing directory hospital; submits its id as hospital_directory_id. */
-export function DirectoryPicker({ error, disabled }: { error?: string; disabled?: boolean }) {
-  const [selected, setSelected] = useState<DirectoryMatch | null>(null);
+export function DirectoryPicker({ initial, error, disabled }: { initial?: DirectoryMatch; error?: string; disabled?: boolean }) {
+  const [selected, setSelected] = useState<DirectoryMatch | null>(initial ?? null);
   const [search, setSearch] = useState("");
   // Results remember their search, so a slow older answer is never shown.
   const [found, setFound] = useState<{ term: string; rows: DirectoryMatch[]; failed?: boolean } | null>(null);

@@ -16,6 +16,7 @@ export function AppShell({
   account,
   headerAside,
   locked,
+  banner,
   children,
 }: {
   area: ShellArea;
@@ -24,6 +25,8 @@ export function AppShell({
   headerAside?: ReactNode;
   /** Hospital without an active subscription (sidebar shows locked items). */
   locked?: boolean;
+  /** Shown between the header and every page. */
+  banner?: ReactNode;
   children: ReactNode;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -33,6 +36,7 @@ export function AppShell({
       <Sidebar area={area} isOpen={menuOpen} locked={locked} onClose={() => setMenuOpen(false)} />
       <div className="flex min-h-dvh flex-col lg:pl-68">
         <Header area={area} account={account} aside={headerAside} onMenuClick={() => setMenuOpen(true)} />
+        {banner}
         <main className="flex-1 px-4 py-6 sm:px-7 lg:px-10 lg:py-9">
           <div className="mx-auto w-full max-w-[1480px]">{children}</div>
         </main>

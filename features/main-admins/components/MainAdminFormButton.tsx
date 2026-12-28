@@ -32,7 +32,7 @@ export function MainAdminFormButton({ admin }: { admin?: MainAdmin }) {
         open={open}
         onClose={close}
         title={admin ? "Edit Main Admin" : "Create Main Admin"}
-        description={admin ? undefined : "They sign in with this email and password, and manage only the hospitals they add."}
+        description={admin ? undefined : "They sign in with this email and password, and manage only the hospitals they add or are assigned."}
       >
         {/* Mounted only while open, so each opening starts from saved values. */}
         {open && <MainAdminForm admin={admin} onDone={close} />}

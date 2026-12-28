@@ -27,7 +27,7 @@ export default async function ManageAdminsPage({ searchParams }: PageProps<"/man
     <>
       <PageHeader
         title="Manage Admins"
-        description="Main Admins add hospitals and manage only the ones they added."
+        description="Main Admins manage only the hospitals they added or you assigned to them."
         actions={<MainAdminFormButton />}
       />
       <Card className="overflow-hidden">

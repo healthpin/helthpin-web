@@ -13,6 +13,8 @@ export interface MainAdminUser {
   name: string;
   email: string;
   mobile_number: string;
+  /** A Super Admin is working as this Main Admin. Decided by Django. */
+  impersonated: boolean;
 }
 
 /** The account in the shared login response. */

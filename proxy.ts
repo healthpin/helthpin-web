@@ -3,11 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
+  RETURN_COOKIE,
   sessionCookies,
   type SessionTokens,
 } from "@/lib/auth/cookies";
 import { getTokenRole, isTokenExpired } from "@/lib/auth/jwt";
-import { refreshSessionTokens } from "@/lib/auth/refresh";
+import { refreshOnce } from "@/lib/auth/refresh";
 import { isPathAllowedFor, ROLE_HOME } from "@/lib/auth/roles";
 
 /**
@@ -23,28 +24,20 @@ import { isPathAllowedFor, ROLE_HOME } from "@/lib/auth/roles";
  * page then asks Django, whose permissions decide (lib/auth/session.ts).
  */
 
-// Concurrent requests (e.g. prefetches) arriving with the same expired token
-// share one refresh: refresh tokens rotate, so a second refresh would fail.
-const inFlight = new Map<string, Promise<SessionTokens>>();
-
-function refreshOnce(refreshToken: string): Promise<SessionTokens> {
-  let pending = inFlight.get(refreshToken);
-  if (!pending) {
-    pending = refreshSessionTokens(refreshToken);
-    inFlight.set(refreshToken, pending);
-    // Keep the result briefly for stragglers, then forget it.
-    pending.finally(() => setTimeout(() => inFlight.delete(refreshToken), 10_000)).catch(() => {});
-  }
-  return pending;
-}
+const SESSION_EXPIRED_PATH = "/api/auth/session-expired";
 
 function clearSession(response: NextResponse): NextResponse {
   response.cookies.delete(ACCESS_COOKIE);
   response.cookies.delete(REFRESH_COOKIE);
+  response.cookies.delete(RETURN_COOKIE);
   return response;
 }
 
 function toLogin(request: NextRequest): NextResponse {
+  // Only the "Login as Admin" session is over: back to the Super Admin's own.
+  if (!isTokenExpired(request.cookies.get(RETURN_COOKIE)?.value, 0)) {
+    return NextResponse.redirect(new URL(SESSION_EXPIRED_PATH, request.url), 303);
+  }
   const url = new URL("/login", request.url);
   const { pathname, search } = request.nextUrl;
   if (pathname !== "/") url.searchParams.set("next", pathname + search);

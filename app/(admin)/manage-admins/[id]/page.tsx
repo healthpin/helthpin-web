@@ -4,21 +4,23 @@ import { notFound } from "next/navigation";
 
 import { AccountControls } from "@/components/account/AccountControls";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
 import { DetailItem } from "@/components/ui/DetailItem";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ArrowLeftIcon, BuildingIcon } from "@/components/ui/icons";
 import { Pagination } from "@/components/ui/Pagination";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import { resetMainAdminPasswordAction, setMainAdminActiveAction } from "@/features/main-admins/actions/mainAdminActions";
+import { setMainAdminActiveAction } from "@/features/main-admins/actions/mainAdminActions";
 import { getMainAdmin, listMainAdminHospitals } from "@/features/main-admins/api/mainAdminsApi";
+import { LoginAsButton } from "@/features/main-admins/components/LoginAsButton";
 import { MainAdminFormButton } from "@/features/main-admins/components/MainAdminFormButton";
-import { MAIN_ADMIN_PASSWORD_HINT } from "@/features/main-admins/passwordHint";
+import { ResetPasswordButton } from "@/features/main-admins/components/ResetPasswordButton";
 import { HospitalTable } from "@/features/managed-hospitals/components/HospitalTable";
 import { DjangoApiError } from "@/lib/api/django";
 import { withAdminToken } from "@/lib/auth/adminRequest";
 import { requireSuperAdmin } from "@/lib/auth/session";
-import { formatDate } from "@/lib/utils/format";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
 
 export const metadata: Metadata = { title: "Main Admin" };
 
@@ -48,14 +50,15 @@ export default async function MainAdminPage({ params, searchParams }: PageProps<
         title={admin.name}
         actions={
           <>
+            <ButtonLink href={`/manage-admins/${admin.id}/assign`}>Assign Hospitals</ButtonLink>
+            <LoginAsButton admin={admin} />
             <MainAdminFormButton admin={admin} />
+            <ResetPasswordButton admin={admin} />
             <AccountControls
               name={admin.name}
               isActive={admin.is_active}
               deactivateNote={`${admin.name} will be signed out and won't be able to sign in. Their hospitals keep working and stay in the Hospital Directory.`}
-              passwordHint={MAIN_ADMIN_PASSWORD_HINT}
               setActive={setMainAdminActiveAction.bind(null, admin.id)}
-              resetPassword={resetMainAdminPasswordAction.bind(null, admin.id)}
             />
           </>
         }
@@ -69,6 +72,11 @@ export default async function MainAdminPage({ params, searchParams }: PageProps<
           <DetailItem label="Hospitals">{`${admin.hospital_count} (${admin.active_hospital_count} active)`}</DetailItem>
           <DetailItem label="Last sign-in">{admin.last_login ? formatDate(admin.last_login) : "Never"}</DetailItem>
           <DetailItem label="Created">{formatDate(admin.created_at)}</DetailItem>
+          <DetailItem label="Password last reset">
+            {admin.password_reset_at
+              ? `${formatDateTime(admin.password_reset_at)} by ${admin.password_reset_by ?? "a deleted account"}`
+              : "Never"}
+          </DetailItem>
         </dl>
       </Card>
 
@@ -80,7 +88,7 @@ export default async function MainAdminPage({ params, searchParams }: PageProps<
             hrefFor={(hospital) => `/dashboard/hospital-directory/${hospital.hospital_directory_id}`}
           />
         ) : (
-          <EmptyState icon={BuildingIcon} title="No hospitals yet" description="Hospitals this admin adds will appear here." />
+          <EmptyState icon={BuildingIcon} title="No hospitals yet" description="Hospitals this admin adds or is assigned will appear here." />
         )}
       </Card>
       <Pagination

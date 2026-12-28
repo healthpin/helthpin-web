@@ -38,7 +38,7 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
         if (event.target === ref.current) onClose(); // backdrop click
       }}
       aria-labelledby={titleId}
-      className="m-auto w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-0 text-ink shadow-float backdrop:bg-ink/50"
+      className="m-auto whitespace-normal text-left w-[calc(100%-2rem)] max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-0 text-ink shadow-float backdrop:bg-ink/50"
     >
       <div className="p-5 sm:p-6">
         <div className="mb-6 flex items-start justify-between gap-4 border-b border-line pb-4">

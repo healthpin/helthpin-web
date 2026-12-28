@@ -30,8 +30,11 @@ export async function fetchCurrentAdmin(accessToken: string): Promise<AdminUser>
 }
 
 export async function fetchCurrentMainAdmin(accessToken: string): Promise<MainAdminUser> {
-  const data = await djangoFetch<{ main_admin: MainAdminUser }>("/main-admin/auth/me/", { accessToken });
-  return data.main_admin;
+  const data = await djangoFetch<{ main_admin: Omit<MainAdminUser, "impersonated">; impersonated?: boolean }>(
+    "/main-admin/auth/me/",
+    { accessToken },
+  );
+  return { ...data.main_admin, impersonated: data.impersonated === true };
 }
 
 /** Blacklists the refresh token. Best effort: the cookies are cleared anyway. */
