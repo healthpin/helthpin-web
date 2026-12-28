@@ -8,7 +8,7 @@ import { Logo } from "@/components/ui/Logo";
 import { CloseIcon, LockIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
 
-import { findNavItem, navigation, type ShellArea } from "./navigation";
+import { areaLabels, findNavItem, navigation, type ShellArea } from "./navigation";
 
 interface SidebarProps {
   area: ShellArea;
@@ -66,7 +66,7 @@ export function Sidebar({ area, isOpen, onClose, locked = false }: SidebarProps)
         )}
       >
         <div className="flex h-[72px] items-center justify-between border-b border-white/10 px-5">
-          <Logo inverse caption={area === "hospital" ? "Hospital workspace" : "Super Admin"} />
+          <Logo inverse caption={areaLabels[area].caption} />
           <button
             type="button"
             onClick={closeDrawer}

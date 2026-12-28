@@ -4,8 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { fetchCurrentAdmin } from "@/features/authentication/api/authApi";
-import type { AdminUser } from "@/features/authentication/types/auth";
+import { fetchCurrentAdmin, fetchCurrentMainAdmin } from "@/features/authentication/api/authApi";
+import type { AdminUser, MainAdminUser } from "@/features/authentication/types/auth";
 import { fetchCurrentHospital } from "@/features/hospital-portal/api/hospitalPortalApi";
 import type { CurrentHospital } from "@/features/hospital-portal/types/hospitalPortal";
 import { DjangoApiError } from "@/lib/api/django";
@@ -14,6 +14,9 @@ import { ACCESS_COOKIE } from "./cookies";
 
 /** Where to send someone whose session can't be used any more. */
 export const SESSION_EXPIRED_URL = "/api/auth/session-expired";
+
+/** Where a hospital replaces its initial password. */
+export const CHANGE_PASSWORD_URL = "/hospital/change-password";
 
 type Session<T> = { status: "authenticated"; account: T; accessToken: string } | { status: "forbidden" };
 
@@ -48,6 +51,9 @@ export const getAdminSession = cache(() => verify(fetchCurrentAdmin));
 /** Hospital session, memoised per request. */
 export const getHospitalSession = cache(() => verify(fetchCurrentHospital));
 
+/** Main Admin session, memoised per request. */
+export const getMainAdminSession = cache(() => verify(fetchCurrentMainAdmin));
+
 /** For Super Admin Server Components. */
 export async function requireSuperAdmin(): Promise<AdminUser> {
   const session = await getAdminSession();
@@ -55,9 +61,20 @@ export async function requireSuperAdmin(): Promise<AdminUser> {
   return session.account;
 }
 
-/** For hospital Server Components. */
+/** For Main Admin Server Components. */
+export async function requireMainAdmin(): Promise<MainAdminUser> {
+  const session = await getMainAdminSession();
+  if (session.status !== "authenticated") redirect(SESSION_EXPIRED_URL);
+  return session.account;
+}
+
+/**
+ * For hospital Server Components. A hospital still on its initial password
+ * can only open the Change Password page; Django refuses it everything else.
+ */
 export async function requireHospital(): Promise<CurrentHospital> {
   const session = await getHospitalSession();
   if (session.status !== "authenticated") redirect(SESSION_EXPIRED_URL);
+  if (session.account.must_change_password) redirect(CHANGE_PASSWORD_URL);
   return session.account;
 }
