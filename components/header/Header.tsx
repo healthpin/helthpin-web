@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 
-import { findNavItem, type ShellArea } from "@/components/sidebar/navigation";
+import { areaLabels, findNavItem, type ShellArea } from "@/components/sidebar/navigation";
 import { MenuIcon } from "@/components/ui/icons";
 import type { ReactNode } from "react";
 
@@ -41,7 +41,7 @@ export function Header({ area, account, onMenuClick, aside }: HeaderProps) {
       </button>
 
       <div className="min-w-0">
-        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-subtle"><span className="sm:hidden">{area === "hospital" ? "Hospital" : "Admin"}</span><span className="hidden sm:inline">{area === "hospital" ? "Hospital workspace" : "Administration"}</span></p>
+        <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-subtle"><span className="sm:hidden">{areaLabels[area].headerShort}</span><span className="hidden sm:inline">{areaLabels[area].header}</span></p>
         <h1 className="truncate text-lg font-semibold tracking-[-0.02em] text-ink">{title}</h1>
       </div>
 

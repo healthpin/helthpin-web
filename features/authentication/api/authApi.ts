@@ -6,6 +6,7 @@ import type {
   AdminUser,
   CurrentAdminResponse,
   LoginResponse,
+  MainAdminUser,
 } from "../types/auth";
 
 /** Authentication endpoints of the Django API. Server-only. */
@@ -26,6 +27,11 @@ export function loginRequest(
 export async function fetchCurrentAdmin(accessToken: string): Promise<AdminUser> {
   const data = await djangoFetch<CurrentAdminResponse>("/admin/auth/me/", { accessToken });
   return data.admin;
+}
+
+export async function fetchCurrentMainAdmin(accessToken: string): Promise<MainAdminUser> {
+  const data = await djangoFetch<{ main_admin: MainAdminUser }>("/main-admin/auth/me/", { accessToken });
+  return data.main_admin;
 }
 
 /** Blacklists the refresh token. Best effort: the cookies are cleared anyway. */

@@ -7,13 +7,21 @@ export interface AdminUser {
   is_super_admin: boolean;
 }
 
+/** The signed-in Main Admin (GET /main-admin/auth/me/). */
+export interface MainAdminUser {
+  id: number;
+  name: string;
+  email: string;
+  mobile_number: string;
+}
+
 /** The account in the shared login response. */
 export interface WebUser {
   id: number;
   email: string;
   role: WebRole;
   /** Only for hospital accounts. */
-  hospital?: { id: number; name: string };
+  hospital?: { id: number; name: string; must_change_password?: true };
 }
 
 /** POST /auth/login/ (Super Admins and hospitals) */

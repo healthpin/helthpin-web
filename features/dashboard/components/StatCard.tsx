@@ -1,8 +1,12 @@
 import type { ComponentType } from "react";
 
 import {
+  BuildingIcon,
   CalendarIcon,
+  ClockIcon,
+  LockIcon,
   PrescriptionIcon,
+  ShieldIcon,
   StethoscopeIcon,
   UsersIcon,
   type IconProps,
@@ -15,6 +19,10 @@ const icons: Record<StatIcon, ComponentType<IconProps>> = {
   doctors: StethoscopeIcon,
   appointments: CalendarIcon,
   prescriptions: PrescriptionIcon,
+  hospitals: BuildingIcon,
+  active: ShieldIcon,
+  inactive: LockIcon,
+  recent: ClockIcon,
 };
 
 const numberFormat = new Intl.NumberFormat("en-IN");

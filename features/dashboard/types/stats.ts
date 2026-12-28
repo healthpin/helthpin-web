@@ -1,4 +1,4 @@
-export type StatIcon = "users" | "doctors" | "appointments" | "prescriptions";
+export type StatIcon = "users" | "doctors" | "appointments" | "prescriptions" | "hospitals" | "active" | "inactive" | "recent";
 
 export interface DashboardStat {
   id: string;

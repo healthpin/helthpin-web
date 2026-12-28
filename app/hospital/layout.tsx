@@ -20,6 +20,9 @@ export default async function HospitalLayout({ children }: { children: ReactNode
   if (session.status === "forbidden") return <AccessDenied homeHref="/dashboard" />;
 
   const hospital = session.account;
+  // No workspace around the Change Password page while it is still required.
+  if (hospital.must_change_password) return children;
+
   // A failure only hides the status chip; it never takes the workspace down.
   const state = await getHospitalSubscriptionState();
   return (

@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 
-import { BuildingIcon, CalendarIcon, CreditCardIcon, DashboardIcon, DirectoryIcon, ClipboardIcon, StethoscopeIcon, UsersIcon, type IconProps } from "@/components/ui/icons";
+import { BuildingIcon, PlusIcon, ShieldIcon, CalendarIcon, CreditCardIcon, DashboardIcon, DirectoryIcon, ClipboardIcon, StethoscopeIcon, UploadIcon, UsersIcon, type IconProps } from "@/components/ui/icons";
 
 export interface NavItem {
   label: string;
@@ -16,7 +16,14 @@ export interface NavSection {
 }
 
 /** Which console the shell is showing. */
-export type ShellArea = "admin" | "hospital";
+export type ShellArea = "admin" | "main-admin" | "hospital";
+
+/** Shell texts per area: sidebar caption, header label (short on phones). */
+export const areaLabels: Record<ShellArea, { caption: string; header: string; headerShort: string }> = {
+  admin: { caption: "Super Admin", header: "Administration", headerShort: "Admin" },
+  "main-admin": { caption: "Main Admin", header: "Hospital management", headerShort: "Main Admin" },
+  hospital: { caption: "Hospital workspace", header: "Hospital workspace", headerShort: "Hospital" },
+};
 
 /**
  * Sidebar menus. Add future modules here as their pages are built; nothing
@@ -28,8 +35,20 @@ export const navigation: Record<ShellArea, NavSection[]> = {
       items: [
         { label: "Dashboard", href: "/dashboard", icon: DashboardIcon },
         { label: "Hospital Directory", href: "/dashboard/hospital-directory", icon: DirectoryIcon },
+        { label: "Bulk Hospital Upload", href: "/bulk-upload", icon: UploadIcon },
         { label: "Hospital Registrations", href: "/hospital-registrations", icon: ClipboardIcon },
         { label: "Subscription Management", href: "/subscriptions", icon: CreditCardIcon },
+        { label: "Manage Admins", href: "/manage-admins", icon: ShieldIcon },
+      ],
+    },
+  ],
+  "main-admin": [
+    {
+      items: [
+        { label: "Dashboard", href: "/main-admin/dashboard", icon: DashboardIcon },
+        { label: "My Hospitals", href: "/main-admin/hospitals", icon: BuildingIcon },
+        { label: "Add Hospital", href: "/main-admin/hospitals/new", icon: PlusIcon },
+        { label: "Bulk Hospital Upload", href: "/main-admin/bulk-upload", icon: UploadIcon },
       ],
     },
   ],

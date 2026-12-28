@@ -3,6 +3,8 @@ export interface CurrentHospital {
   id: number;
   name: string;
   email: string;
+  /** Still using the initial password from a bulk upload. */
+  must_change_password: boolean;
 }
 
 export interface HospitalProfile {

@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { DjangoApiError } from "@/lib/api/django";
 import { ACCESS_COOKIE, REFRESH_COOKIE, sessionCookies } from "@/lib/auth/cookies";
 import { isPathAllowedFor, ROLE_HOME } from "@/lib/auth/roles";
+import { CHANGE_PASSWORD_URL } from "@/lib/auth/session";
 
 import { loginRequest, logoutRequest } from "../api/authApi";
 import type { LoginFormState } from "../types/auth";
@@ -60,6 +61,8 @@ export async function loginAction(
     cookieStore.set(cookie.name, cookie.value, cookie.options);
   }
   const role = session.user.role;
+  // Only saves a hop: every hospital page and API enforces this on its own.
+  if (session.user.hospital?.must_change_password) redirect(CHANGE_PASSWORD_URL);
   // Honour ?next= only inside the account's own area.
   redirect(requested && isPathAllowedFor(role, requested) ? requested : ROLE_HOME[role]);
 }

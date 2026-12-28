@@ -59,7 +59,7 @@ HTTPS frontend origins; there is no allow-all CORS setting.
    production), so page JavaScript and XSS can't read them.
 3. **Route guard** (`proxy.ts`): no session → `/login`. Using the token's `role` claim, signed-in
    users on `/login` or on the other account type's area go to their own dashboard
-   (`super_admin` → `/dashboard` and everything outside `/hospital`; `hospital` → `/hospital/...`).
+   (`super_admin` → `/dashboard` and everything outside the other two areas; `main_admin` → `/main-admin/...`; `hospital` → `/hospital/...`).
    An expired access token is refreshed here before the page renders (refresh tokens rotate).
 4. **Real check** (`lib/auth/session.ts`): admin pages ask Django `GET /admin/auth/me/`
    (`IsSuperAdmin`), hospital pages ask `GET /hospital/auth/me/` (`IsHospital`). Django decides:
@@ -131,6 +131,23 @@ are reference data, not login accounts. Code: `features/hospital-directory/` and
 The dashboard numbers are placeholders from `features/dashboard/data/mockDashboardStats.ts`
 (shown with a "Demo data" badge). Replace the body of `getDashboardStats()` when a stats API exists.
 
+
+## Main Admins
+
+`/manage-admins` (Super Admin) creates, edits, activates/deactivates and resets the password of Main
+Admins, and lists the hospitals each one manages (`features/main-admins`). Main Admins sign in on the
+same `/login` and use `/main-admin/...`: dashboard, My Hospitals, Add Hospital
+(`features/managed-hospitals`). They only ever get their own hospitals; Django enforces it.
+
+## Bulk Hospital Upload
+
+`/bulk-upload` (Super Admin) and `/main-admin/bulk-upload` share `features/hospital-imports`: template
+download, upload, row-by-row review, import with progress, report and history. Files go through
+`app/api/hospital-imports` because Server Actions are limited to 1 MB. An import runs in short steps, so
+it can be continued if the page is closed.
+
+Imported hospitals must replace their initial password at `/hospital/change-password` before anything
+else opens (`requireHospital`); Django enforces the same on every hospital API.
 
 ## Hospital management dashboard
 
