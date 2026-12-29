@@ -8,7 +8,7 @@ import { Logo } from "@/components/ui/Logo";
 import { CloseIcon, LockIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils/cn";
 
-import { areaLabels, findNavItem, navigation, type ShellArea } from "./navigation";
+import { areaLabels, dashboards, findNavItem, navigation, type ShellArea } from "./navigation";
 
 interface SidebarProps {
   area: ShellArea;
@@ -17,11 +17,13 @@ interface SidebarProps {
   onClose: () => void;
   /** No active subscription: subscription-only items point to the Subscription page. */
   locked?: boolean;
+  /** Show the dashboard switcher. */
+  switcher?: boolean;
 }
 
 const SUBSCRIPTION_PATH = "/hospital/subscription";
 
-export function Sidebar({ area, isOpen, onClose, locked = false }: SidebarProps) {
+export function Sidebar({ area, isOpen, onClose, locked = false, switcher = false }: SidebarProps) {
   const pathname = usePathname();
   const active = findNavItem(area, pathname);
   const [isDesktop, setIsDesktop] = useState(false);
@@ -76,6 +78,31 @@ export function Sidebar({ area, isOpen, onClose, locked = false }: SidebarProps)
             <CloseIcon />
           </button>
         </div>
+
+        {/* Plain navigation: same account and session, Django checks each area. */}
+        {switcher && (
+          <nav aria-label="Switch dashboard" className="border-b border-white/10 p-3">
+            <ul className="flex flex-col gap-1 rounded-xl bg-black/15 p-1">
+              {dashboards.map((dashboard) => (
+                <li key={dashboard.area}>
+                  <Link
+                    href={dashboard.href}
+                    prefetch={false}
+                    onClick={() => !isDesktop && closeDrawer()}
+                    aria-current={dashboard.area === area ? "true" : undefined}
+                    className={cn(
+                      "flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent",
+                      dashboard.area === area ? "bg-white/15 text-white" : "text-white/72 hover:bg-white/10 hover:text-white",
+                    )}
+                  >
+                    <span aria-hidden="true" className={cn("size-2 rounded-full", dashboard.area === area ? "bg-accent" : "border border-white/50")} />
+                    {dashboard.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-5">
           {navigation[area].map((section, index) => (

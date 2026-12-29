@@ -1,6 +1,22 @@
 import Link from "next/link";
 
+import { SetAsAdmin } from "@/features/main-admins/components/SetAsAdmin";
+
 import type { DirectoryHospitalSummary } from "../types/directory";
+
+function AdminAction({ hospital }: { hospital: DirectoryHospitalSummary }) {
+  return (
+    <SetAsAdmin
+      asLink
+      hospital={{
+        id: hospital.id,
+        name: hospital.hospital_name,
+        phone: hospital.mobile_number || hospital.telephone,
+        status: hospital.admin_status,
+      }}
+    />
+  );
+}
 
 const dash = (value: string) => value || "—";
 
@@ -26,6 +42,7 @@ export function DirectoryTable({
               <th scope="col" className="px-4 py-3">Telephone</th>
               <th scope="col" className="px-4 py-3">Mobile</th>
               <th scope="col" className="px-4 py-3">Website</th>
+              <th scope="col" className="sticky right-0 bg-surface-low px-4 py-3 text-right">Main Admin</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -54,6 +71,9 @@ export function DirectoryTable({
                 <td className="max-w-48 truncate px-4 py-3 text-muted" title={h.website}>
                   {dash(h.website)}
                 </td>
+                <td className="sticky right-0 max-w-44 border-l border-line bg-surface px-4 py-3 text-right">
+                  <AdminAction hospital={h} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -72,6 +92,7 @@ export function DirectoryTable({
                 {[h.hospital_category, h.telephone].filter(Boolean).join(" · ")}
               </p>
             </Link>
+            <div className="px-4 pb-4"><AdminAction hospital={h} /></div>
           </li>
         ))}
       </ul>

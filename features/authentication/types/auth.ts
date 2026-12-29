@@ -12,7 +12,7 @@ export interface MainAdminUser {
   id: number;
   name: string;
   email: string;
-  mobile_number: string;
+  mobile_number: string | null;
   /** A Super Admin is working as this Main Admin. Decided by Django. */
   impersonated: boolean;
 }
@@ -21,7 +21,10 @@ export interface MainAdminUser {
 export interface WebUser {
   id: number;
   email: string;
+  /** What the account is; decides its home. */
   role: WebRole;
+  /** Everything it may act as: a hospital can also be a Main Admin. */
+  roles: WebRole[];
   /** Only for hospital accounts. */
   hospital?: { id: number; name: string; must_change_password?: true };
 }

@@ -1,9 +1,9 @@
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { AccessDenied } from "@/components/layout/AccessDenied";
 import { AppShell } from "@/components/layout/AppShell";
 import { ImpersonationBanner } from "@/features/main-admins/components/ImpersonationBanner";
-import { getMainAdminSession } from "@/lib/auth/session";
+import { getMainAdminSession, hasBothDashboards, SESSION_EXPIRED_URL } from "@/lib/auth/session";
 
 /**
  * Main Admin area (/main-admin/...). Django decides who gets in: this layout
@@ -13,13 +13,15 @@ import { getMainAdminSession } from "@/lib/auth/session";
  */
 export default async function MainAdminLayout({ children }: { children: ReactNode }) {
   const session = await getMainAdminSession();
-  // proxy.ts sends "/" to the account's own dashboard.
-  if (session.status === "forbidden") return <AccessDenied homeHref="/" />;
+  // proxy.ts only lets Main Admins in, so a refusal means that access has since
+  // been removed (Remove Admin): sign in again to get the current roles.
+  if (session.status === "forbidden") redirect(SESSION_EXPIRED_URL);
 
   return (
     <AppShell
       area="main-admin"
       account={{ name: session.account.name, detail: session.account.email }}
+      switcher={await hasBothDashboards()}
       banner={session.account.impersonated && <ImpersonationBanner name={session.account.name} />}
     >
       {children}

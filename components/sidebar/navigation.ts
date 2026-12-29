@@ -25,6 +25,12 @@ export const areaLabels: Record<ShellArea, { caption: string; header: string; he
   hospital: { caption: "Hospital workspace", header: "Hospital workspace", headerShort: "Hospital" },
 };
 
+/** The two dashboards of a hospital that is also a Main Admin. */
+export const dashboards: { area: ShellArea; label: string; href: string }[] = [
+  { area: "hospital", label: "Hospital Dashboard", href: "/hospital/dashboard" },
+  { area: "main-admin", label: "Main Admin Dashboard", href: "/main-admin/dashboard" },
+];
+
 /**
  * Sidebar menus. Add future modules here as their pages are built; nothing
  * else needs to change.

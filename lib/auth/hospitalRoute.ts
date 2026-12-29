@@ -3,7 +3,7 @@ import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { ACCESS_COOKIE, REFRESH_COOKIE, sessionCookies, type SessionTokens } from "./cookies";
-import { getTokenRole, isTokenExpired } from "./jwt";
+import { getTokenRoles, isTokenExpired } from "./jwt";
 import { refreshSessionTokens } from "./refresh";
 import type { WebRole } from "./roles";
 
@@ -37,8 +37,7 @@ export async function accountRoute(
 
   const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
   let access = request.cookies.get(ACCESS_COOKIE)?.value;
-  const role = getTokenRole(refresh);
-  if (!refresh || isTokenExpired(refresh, 0) || !role || !roles.includes(role)) {
+  if (!refresh || isTokenExpired(refresh, 0) || !getTokenRoles(refresh).some((role) => roles.includes(role))) {
     return failure(401, "session_expired", "Your session has expired. Please sign in again.");
   }
 

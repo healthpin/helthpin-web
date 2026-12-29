@@ -7,7 +7,7 @@ import {
   sessionCookies,
   type SessionTokens,
 } from "@/lib/auth/cookies";
-import { getTokenRole, isTokenExpired } from "@/lib/auth/jwt";
+import { getTokenRoles, isTokenExpired } from "@/lib/auth/jwt";
 import { refreshOnce } from "@/lib/auth/refresh";
 import { isPathAllowedFor, ROLE_HOME } from "@/lib/auth/roles";
 
@@ -16,11 +16,12 @@ import { isPathAllowedFor, ROLE_HOME } from "@/lib/auth/roles";
  *
  * 1. Routing: no session -> /login; signed in on /login or on the other
  *    account type's area -> that account's own dashboard
- *    (super_admin -> /dashboard, hospital -> /hospital/dashboard).
+ *    (super_admin -> /dashboard, hospital -> /hospital/dashboard). A hospital
+ *    that is also a Main Admin moves freely between those two areas.
  * 2. Token refresh: an expired access token is swapped for a new pair before
  *    the page renders, so pages always get a working token.
  *
- * The role comes from the token's `role` claim. This is routing only: every
+ * The roles come from the token's `roles` claim. This is routing only: every
  * page then asks Django, whose permissions decide (lib/auth/session.ts).
  */
 
@@ -50,7 +51,8 @@ export async function proxy(request: NextRequest) {
   const refresh = request.cookies.get(REFRESH_COOKIE)?.value;
   const hasSession = Boolean(refresh) && !isTokenExpired(refresh, 0);
   // Tokens from before roles were added have no claim: treat as signed out.
-  const role = getTokenRole(refresh);
+  const roles = getTokenRoles(refresh);
+  const [role] = roles;
 
   if (pathname === "/login") {
     return hasSession && role
@@ -60,7 +62,7 @@ export async function proxy(request: NextRequest) {
 
   // Every other matched path needs a session of the right kind.
   if (!hasSession || !role) return toLogin(request);
-  if (pathname === "/" || !isPathAllowedFor(role, pathname)) {
+  if (pathname === "/" || !isPathAllowedFor(roles, pathname)) {
     return NextResponse.redirect(new URL(ROLE_HOME[role], request.url));
   }
   if (!isTokenExpired(access)) return NextResponse.next();

@@ -62,6 +62,16 @@ export async function endImpersonation(accessToken: string): Promise<void> {
   await djangoFetch(`${BASE}login-as/end/`, { method: "POST", accessToken });
 }
 
+// --- Hospitals set as Main Admin, by directory id. ---
+
+export async function promoteHospital(accessToken: string, directoryId: number): Promise<void> {
+  await djangoFetch(`${BASE}hospitals/${directoryId}/promote/`, { method: "POST", accessToken });
+}
+
+export async function demoteHospital(accessToken: string, directoryId: number): Promise<void> {
+  await djangoFetch(`${BASE}hospitals/${directoryId}/demote/`, { method: "POST", accessToken });
+}
+
 // --- Hospital assignments. These never change a hospital or its login. ---
 
 export function listAssignableHospitals(

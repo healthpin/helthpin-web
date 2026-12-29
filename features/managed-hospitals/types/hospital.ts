@@ -35,6 +35,8 @@ export interface ManagedHospital {
   district: string;
   mobile_number: string;
   hospital_directory_id: number;
+  /** The signed-in Main Admin's own hospital: its login is changed by the Super Admin only. */
+  is_main_admin: boolean;
   created_at: string;
   updated_at: string;
 }

@@ -16,6 +16,7 @@ export function AppShell({
   account,
   headerAside,
   locked,
+  switcher,
   banner,
   children,
 }: {
@@ -25,6 +26,8 @@ export function AppShell({
   headerAside?: ReactNode;
   /** Hospital without an active subscription (sidebar shows locked items). */
   locked?: boolean;
+  /** The account has both a hospital and a Main Admin dashboard. */
+  switcher?: boolean;
   /** Shown between the header and every page. */
   banner?: ReactNode;
   children: ReactNode;
@@ -33,7 +36,7 @@ export function AppShell({
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <Sidebar area={area} isOpen={menuOpen} locked={locked} onClose={() => setMenuOpen(false)} />
+      <Sidebar area={area} isOpen={menuOpen} locked={locked} switcher={switcher} onClose={() => setMenuOpen(false)} />
       <div className="flex min-h-dvh flex-col lg:pl-68">
         <Header area={area} account={account} aside={headerAside} onMenuClick={() => setMenuOpen(true)} />
         {banner}

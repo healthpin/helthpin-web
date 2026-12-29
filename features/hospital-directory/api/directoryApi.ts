@@ -1,6 +1,7 @@
 import "server-only";
 
 import { djangoFetch } from "@/lib/api/django";
+import type { AdminStatus } from "@/features/main-admins/types/mainAdmin";
 import type { Partner } from "@/features/partners/types/partner";
 
 import type {
@@ -28,13 +29,15 @@ export function listDirectory(accessToken: string, query: DirectoryQuery): Promi
 export async function getDirectoryHospital(
   accessToken: string,
   id: number,
-): Promise<{ hospital: DirectoryHospital; partner: Partner | null }> {
+): Promise<{ hospital: DirectoryHospital; partner: Partner | null; adminStatus: AdminStatus }> {
   const data = await djangoFetch<{
     success: true;
     hospital: DirectoryHospital;
     account?: Partner | null;
+    /** Super Admin only, like this function. */
+    admin_status: AdminStatus;
   }>(`/hospitals/directory/${id}/`, { accessToken });
-  return { hospital: data.hospital, partner: data.account ?? null };
+  return { hospital: data.hospital, partner: data.account ?? null, adminStatus: data.admin_status };
 }
 
 export async function updateDirectoryHospital(
