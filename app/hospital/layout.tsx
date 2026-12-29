@@ -1,10 +1,10 @@
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { AccessDenied } from "@/components/layout/AccessDenied";
 import { AppShell } from "@/components/layout/AppShell";
 import { PaymentReminder } from "@/features/subscriptions/components/PaymentReminder";
 import { getHospitalSubscriptionState } from "@/features/subscriptions/lib/access";
-import { getHospitalSession } from "@/lib/auth/session";
+import { getHospitalSession, hasBothDashboards, SESSION_EXPIRED_URL } from "@/lib/auth/session";
 
 /**
  * Hospital area (/hospital/...). Django decides who gets in: this layout
@@ -17,7 +17,9 @@ import { getHospitalSession } from "@/lib/auth/session";
  */
 export default async function HospitalLayout({ children }: { children: ReactNode }) {
   const session = await getHospitalSession();
-  if (session.status === "forbidden") return <AccessDenied homeHref="/dashboard" />;
+  // proxy.ts only lets hospitals in, so a refusal means the account has since
+  // changed: sign in again to get its current roles.
+  if (session.status === "forbidden") redirect(SESSION_EXPIRED_URL);
 
   const hospital = session.account;
   // No workspace around the Change Password page while it is still required.
@@ -29,6 +31,7 @@ export default async function HospitalLayout({ children }: { children: ReactNode
     <AppShell
       area="hospital"
       account={{ name: hospital.name, detail: hospital.email }}
+      switcher={await hasBothDashboards()}
       locked={state ? !state.subscription.has_access : false}
       headerAside={state ? <PaymentReminder subscription={state.subscription} hospitalId={hospital.id} /> : undefined}
     >

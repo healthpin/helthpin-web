@@ -5,16 +5,30 @@ export interface MainAdmin {
   id: number;
   name: string;
   email: string;
-  mobile_number: string;
+  /** Null for a hospital set as Main Admin without a usable number. */
+  mobile_number: string | null;
   is_active: boolean;
   hospital_count: number;
   active_hospital_count: number;
   last_login: string | null;
+  /** Set when this is a hospital's own login ("Set as Admin"). */
+  hospital_directory_id: number | null;
   password_reset_at: string | null;
   /** Email of the Super Admin who did it. */
   password_reset_by: string | null;
   created_at: string;
   updated_at: string;
+}
+
+/** Whether a directory hospital is, or can be set as, a Main Admin. */
+export interface AdminStatus {
+  state: "eligible" | "main_admin" | "managed" | "no_login" | "inactive" | "password_pending";
+  /** Login email, null without a login. */
+  email: string | null;
+  main_admin_id: number | null;
+  main_admin_name: string | null;
+  /** For a hospital that is a Main Admin: how many others it manages. */
+  other_hospitals?: number;
 }
 
 export interface MainAdminPage {
@@ -30,6 +44,8 @@ export interface AssignableHospital extends Omit<HospitalRow, "mobile_number" | 
   city: string;
   pincode: string;
   managed_by: { id: number; name: string } | null;
+  /** Set as Main Admin itself: can't be assigned or removed. */
+  is_main_admin: boolean;
 }
 
 export interface AssignableHospitalPage extends Omit<ManagedHospitalPage, "results"> {

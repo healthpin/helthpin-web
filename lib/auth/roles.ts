@@ -6,6 +6,8 @@
  *   main_admin  -> /main-admin/...
  *   hospital    -> /hospital/...
  *
+ * A hospital that is also a Main Admin has both roles and uses both areas.
+ *
  * This only routes people to the right place. Django's permissions
  * (IsSuperAdmin, IsMainAdmin, IsHospital) decide what each account can actually do.
  */
@@ -29,7 +31,7 @@ function areaOwner(pathname: string): WebRole {
   return "super_admin";
 }
 
-/** Whether `role` belongs on `pathname`. */
-export function isPathAllowedFor(role: WebRole, pathname: string): boolean {
-  return areaOwner(pathname) === role;
+/** Whether an account with these roles belongs on `pathname`. */
+export function isPathAllowedFor(roles: readonly WebRole[], pathname: string): boolean {
+  return roles.includes(areaOwner(pathname));
 }

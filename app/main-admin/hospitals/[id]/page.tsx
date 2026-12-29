@@ -34,13 +34,15 @@ export default async function HospitalPage({ params }: PageProps<"/main-admin/ho
             <ButtonLink href={`/main-admin/hospitals/${hospital.id}/edit`} variant="secondary">
               Edit details
             </ButtonLink>
-            <AccountControls
-              name={hospital.name}
-              isActive={hospital.is_active}
-              deactivateNote={`${hospital.name} will be signed out and won't be able to sign in. Nothing is deleted, and you can activate it again.`}
-              setActive={setHospitalActiveAction.bind(null, hospital.id)}
-              resetPassword={resetHospitalPasswordAction.bind(null, hospital.id)}
-            />
+            {!hospital.is_main_admin && (
+              <AccountControls
+                name={hospital.name}
+                isActive={hospital.is_active}
+                deactivateNote={`${hospital.name} will be signed out and won't be able to sign in. Nothing is deleted, and you can activate it again.`}
+                setActive={setHospitalActiveAction.bind(null, hospital.id)}
+                resetPassword={resetHospitalPasswordAction.bind(null, hospital.id)}
+              />
+            )}
           </>
         }
       />
@@ -51,7 +53,7 @@ export default async function HospitalPage({ params }: PageProps<"/main-admin/ho
           <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <DetailItem label="Status"><StatusBadge active={hospital.is_active} /></DetailItem>
             <DetailItem label="Type">{hospital.category}</DetailItem>
-            <DetailItem label="Login email">{hospital.email}</DetailItem>
+            <DetailItem label="Login email">{hospital.is_main_admin ? `${hospital.email}\nYour own login` : hospital.email}</DetailItem>
             <DetailItem label="Added">{formatDate(hospital.created_at)}</DetailItem>
           </dl>
         </Card>

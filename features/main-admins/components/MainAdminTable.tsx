@@ -44,8 +44,9 @@ export function MainAdminTable({ admins }: { admins: MainAdmin[] }) {
                     {admin.name}
                   </Link>
                   <p className="truncate text-xs text-subtle">{admin.email}</p>
+                  {admin.hospital_directory_id && <p className="text-xs font-medium text-brand">Hospital account</p>}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-muted">{admin.mobile_number}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-muted">{admin.mobile_number ?? "—"}</td>
                 <td className="px-4 py-3 text-muted">
                   {admin.hospital_count} ({admin.active_hospital_count} active)
                 </td>
@@ -67,7 +68,7 @@ export function MainAdminTable({ admins }: { admins: MainAdmin[] }) {
                 <span className="block font-medium text-ink">{admin.name}</span>
                 <span className="mt-0.5 block truncate text-sm text-muted">{admin.email}</span>
                 <span className="mt-1 block text-xs text-subtle">
-                  {admin.hospital_count} {admin.hospital_count === 1 ? "hospital" : "hospitals"} · {admin.mobile_number}
+                  {admin.hospital_count} {admin.hospital_count === 1 ? "hospital" : "hospitals"}{admin.mobile_number && ` · ${admin.mobile_number}`}
                 </span>
               </span>
               <StatusBadge active={admin.is_active} />

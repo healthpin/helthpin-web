@@ -24,12 +24,15 @@ export function getTokenExpiry(token: string | undefined): number | null {
 }
 
 /**
- * The account role Django put in the token ("super_admin" | "hospital").
- * For routing only; Django re-checks the role on every API call.
+ * The account roles Django put in the token, the account's own one first:
+ * its home. Empty if there are none. A hospital that is also a Main Admin has
+ * two. For routing only; Django re-checks them on every API call.
  */
-export function getTokenRole(token: string | undefined): WebRole | null {
-  const role = readClaims(token)?.role;
-  return isWebRole(role) ? role : null;
+export function getTokenRoles(token: string | undefined): WebRole[] {
+  const claims = readClaims(token);
+  // Tokens from before `roles` was added only have `role`.
+  const roles: unknown = claims?.roles ?? [claims?.role];
+  return Array.isArray(roles) ? roles.filter(isWebRole) : [];
 }
 
 /** True if the token is missing, unreadable, or expires within `skewSeconds`. */

@@ -63,11 +63,11 @@ export async function loginAction(
   for (const cookie of sessionCookies(session)) {
     cookieStore.set(cookie.name, cookie.value, cookie.options);
   }
-  const role = session.user.role;
+  const { role, roles } = session.user;
   // Only saves a hop: every hospital page and API enforces this on its own.
   if (session.user.hospital?.must_change_password) redirect(CHANGE_PASSWORD_URL);
-  // Honour ?next= only inside the account's own area.
-  redirect(requested && isPathAllowedFor(role, requested) ? requested : ROLE_HOME[role]);
+  // Honour ?next= only inside the account's own area(s).
+  redirect(requested && isPathAllowedFor(roles, requested) ? requested : ROLE_HOME[role]);
 }
 
 /**

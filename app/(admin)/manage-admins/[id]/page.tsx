@@ -57,7 +57,7 @@ export default async function MainAdminPage({ params, searchParams }: PageProps<
             <AccountControls
               name={admin.name}
               isActive={admin.is_active}
-              deactivateNote={`${admin.name} will be signed out and won't be able to sign in. Their hospitals keep working and stay in the Hospital Directory.`}
+              deactivateNote={`${admin.name} will be signed out and won't be able to sign in. Their hospitals keep working and stay in the Hospital Directory.${admin.hospital_directory_id ? " Its own hospital is also hidden from the app until you activate it again." : ""}`}
               setActive={setMainAdminActiveAction.bind(null, admin.id)}
             />
           </>
@@ -72,6 +72,13 @@ export default async function MainAdminPage({ params, searchParams }: PageProps<
           <DetailItem label="Hospitals">{`${admin.hospital_count} (${admin.active_hospital_count} active)`}</DetailItem>
           <DetailItem label="Last sign-in">{admin.last_login ? formatDate(admin.last_login) : "Never"}</DetailItem>
           <DetailItem label="Created">{formatDate(admin.created_at)}</DetailItem>
+          {admin.hospital_directory_id && (
+            <DetailItem label="Hospital account">
+              <Link href={`/dashboard/hospital-directory/${admin.hospital_directory_id}`} className="font-medium text-brand hover:underline">
+                Open in Hospital Directory
+              </Link>
+            </DetailItem>
+          )}
           <DetailItem label="Password last reset">
             {admin.password_reset_at
               ? `${formatDateTime(admin.password_reset_at)} by ${admin.password_reset_by ?? "a deleted account"}`

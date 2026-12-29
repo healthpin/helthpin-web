@@ -55,7 +55,7 @@ function MainAdminForm({ admin, onDone }: { admin?: MainAdmin; onDone: () => voi
 
   const field = (name: "name" | "email" | "mobile_number") => ({
     name,
-    defaultValue: state.values?.[name] ?? admin?.[name],
+    defaultValue: state.values?.[name] ?? admin?.[name] ?? undefined,
     error: state.fieldErrors?.[name],
     disabled: isPending,
     autoComplete: "off",

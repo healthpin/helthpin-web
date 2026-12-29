@@ -60,7 +60,8 @@ export function AssignmentManager({
   const chosen = [...selected.values()];
   const assigned = chosen.filter((hospital) => hospital.managed_by_id === admin.id);
   const assignable = chosen.filter((hospital) => hospital.managed_by_id !== admin.id);
-  const isPageSelected = hospitals.every((hospital) => selected.has(hospital.hospital_directory_id));
+  const selectable = hospitals.filter((hospital) => !hospital.is_main_admin);
+  const isPageSelected = selectable.length > 0 && selectable.every((hospital) => selected.has(hospital.hospital_directory_id));
 
   function setChecked(list: HospitalChoice[], checked: boolean) {
     setSelected((previous) => {
@@ -86,8 +87,10 @@ export function AssignmentManager({
   const checkbox = (hospital: AssignableHospital) => (
     <input
       type="checkbox"
-      className="size-4 cursor-pointer accent-brand"
+      className="size-4 cursor-pointer accent-brand disabled:cursor-not-allowed"
       aria-label={`Select ${hospital.name}`}
+      disabled={hospital.is_main_admin}
+      title={hospital.is_main_admin ? "Set as Main Admin, so it always manages itself" : undefined}
       checked={selected.has(hospital.hospital_directory_id)}
       onChange={(event) => setChecked([toChoice(hospital)], event.target.checked)}
     />
@@ -100,7 +103,7 @@ export function AssignmentManager({
   const manager = ({ managed_by: current }: AssignableHospital) =>
     current ? <span className={cn(current.id === admin.id && "font-semibold text-brand")}>{current.name}</span> : <span className="text-subtle">Not assigned</span>;
   const removeButton = (hospital: AssignableHospital) =>
-    hospital.managed_by?.id === admin.id && (
+    hospital.managed_by?.id === admin.id && !hospital.is_main_admin && (
       <button
         type="button"
         onClick={() => setTask({ kind: "remove", hospitals: [toChoice(hospital)] })}
@@ -119,7 +122,7 @@ export function AssignmentManager({
             type="checkbox"
             className="size-4 cursor-pointer accent-brand"
             checked={isPageSelected}
-            onChange={(event) => setChecked(hospitals.map(toChoice), event.target.checked)}
+            onChange={(event) => setChecked(selectable.map(toChoice), event.target.checked)}
           />
           This page
         </label>

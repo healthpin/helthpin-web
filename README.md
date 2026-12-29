@@ -57,9 +57,11 @@ HTTPS frontend origins; there is no allow-all CORS setting.
    account's role; the app goes to that role's home (`lib/auth/roles.ts`).
 2. **Session**: the JWTs are stored in two **httpOnly**, `SameSite=Lax` cookies (`Secure` in
    production), so page JavaScript and XSS can't read them.
-3. **Route guard** (`proxy.ts`): no session → `/login`. Using the token's `role` claim, signed-in
+3. **Route guard** (`proxy.ts`): no session → `/login`. Using the token's `roles` claim, signed-in
    users on `/login` or on the other account type's area go to their own dashboard
    (`super_admin` → `/dashboard` and everything outside the other two areas; `main_admin` → `/main-admin/...`; `hospital` → `/hospital/...`).
+   A hospital set as Main Admin has both roles: its home is `/hospital/dashboard`, and the sidebar's switcher goes to
+   `/main-admin/dashboard` and back in the same session.
    An expired access token is refreshed here before the page renders (refresh tokens rotate).
 4. **Real check** (`lib/auth/session.ts`): admin pages ask Django `GET /admin/auth/me/`
    (`IsSuperAdmin`), hospital pages ask `GET /hospital/auth/me/` (`IsHospital`). Django decides:
@@ -144,6 +146,9 @@ them, and shows the history. The selection survives paging and filtering.
 
 **Reset Password** (list and details page, `ResetPasswordButton`) asks for the new password twice, then for confirmation
 naming the admin. The details page shows when it was last reset and by whom.
+
+**Set as Admin / Remove Admin** (Hospital Directory list and details, `SetAsAdmin`) gives a hospital's own login Main Admin
+access on top of its hospital role, and takes it away. Django's `admin_status` says what each hospital allows. The Super Admin changes such a login only in Manage Admins.
 
 **Login as Admin** (same places): Django issues a separate, recorded session for the Main Admin (at most 2 hours), which
 replaces the session cookies. The Super Admin's own refresh token waits in a third httpOnly cookie, `hp_admin_return`, used

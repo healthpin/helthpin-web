@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { ArrowLeftIcon, MapPinIcon } from "@/components/ui/icons";
 import { getDirectoryHospital } from "@/features/hospital-directory/api/directoryApi";
 import { EditHospitalButton } from "@/features/hospital-directory/components/EditHospitalButton";
+import { SetAsAdmin } from "@/features/main-admins/components/SetAsAdmin";
 import { MakePartnerButton } from "@/features/partners/components/MakePartnerButton";
 import { PartnerPanel } from "@/features/partners/components/PartnerPanel";
 import { DjangoApiError } from "@/lib/api/django";
@@ -57,9 +58,9 @@ export default async function DirectoryHospitalPage({
   const numericId = Number(id);
   if (!Number.isInteger(numericId) || numericId < 1) notFound();
 
-  let hospital, partner;
+  let hospital, partner, adminStatus;
   try {
-    ({ hospital, partner } = await withAdminToken((token) => getDirectoryHospital(token, numericId)));
+    ({ hospital, partner, adminStatus } = await withAdminToken((token) => getDirectoryHospital(token, numericId)));
   } catch (error) {
     if (error instanceof DjangoApiError && error.status === 404) notFound();
     throw error;
@@ -91,16 +92,24 @@ export default async function DirectoryHospitalPage({
             {hospital.hospital_category ? ` · ${hospital.hospital_category}` : ""}
           </p>
         </div>
-        <div className="flex items-center gap-2 sm:justify-end">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           {!partner && (
             <MakePartnerButton directoryId={hospital.id} hospitalName={hospital.hospital_name} />
           )}
+          <SetAsAdmin
+            hospital={{
+              id: hospital.id,
+              name: hospital.hospital_name,
+              phone: hospital.mobile_number || hospital.telephone,
+              status: adminStatus,
+            }}
+          />
           <EditHospitalButton hospital={hospital} />
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {partner && <PartnerPanel partner={partner} hospitalName={hospital.hospital_name} />}
+        {partner && <PartnerPanel partner={partner} hospitalName={hospital.hospital_name} adminId={adminStatus.state === "main_admin" ? adminStatus.main_admin_id : null} />}
         <Card className="p-6 lg:col-span-2">
           <h3 className="mb-4 text-base font-semibold text-ink">Location</h3>
           <dl className="grid gap-5 sm:grid-cols-2">

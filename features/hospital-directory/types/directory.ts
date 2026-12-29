@@ -3,6 +3,8 @@
  * A directory hospital becomes a partner (with a login) via features/partners.
  */
 
+import type { AdminStatus } from "@/features/main-admins/types/mainAdmin";
+
 /** A row in the list (GET /hospitals/directory/). */
 export interface DirectoryHospitalSummary {
   id: number;
@@ -14,6 +16,7 @@ export interface DirectoryHospitalSummary {
   telephone: string;
   mobile_number: string;
   website: string;
+  admin_status: AdminStatus;
 }
 
 /** All 18 directory fields (GET /hospitals/directory/{id}/). "" = not provided. */

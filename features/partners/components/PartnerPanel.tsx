@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -31,7 +32,16 @@ function StatusBadge({ active }: { active: boolean }) {
 }
 
 /** Partner login details with edit, change password and activate/deactivate. */
-export function PartnerPanel({ partner, hospitalName }: { partner: Partner; hospitalName: string }) {
+export function PartnerPanel({
+  partner,
+  hospitalName,
+  adminId,
+}: {
+  partner: Partner;
+  hospitalName: string;
+  /** Set when this login is a Main Admin: it is then changed in Manage Admins only. */
+  adminId: number | null;
+}) {
   const directoryId = partner.hospital_directory_id;
   const [editing, setEditing] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
@@ -68,21 +78,28 @@ export function PartnerPanel({ partner, hospitalName }: { partner: Partner; hosp
           </dd>
         </div>
       </dl>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
-          Edit partner
-        </Button>
-        <Button variant="secondary" size="sm" onClick={() => setChangingPassword(true)}>
-          Change password
-        </Button>
-        <Button
-          variant={willActivate ? "primary" : "danger"}
-          size="sm"
-          onClick={() => setConfirming(true)}
-        >
-          {willActivate ? "Activate" : "Deactivate"}
-        </Button>
-      </div>
+      {adminId ? (
+        <p className="mt-5 text-sm text-muted">
+          This login is also a Main Admin. Change its email, password or status in{" "}
+          <Link href={`/manage-admins/${adminId}`} className="font-medium text-brand hover:underline">Manage Admins</Link>.
+        </p>
+      ) : (
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+            Edit partner
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => setChangingPassword(true)}>
+            Change password
+          </Button>
+          <Button
+            variant={willActivate ? "primary" : "danger"}
+            size="sm"
+            onClick={() => setConfirming(true)}
+          >
+            {willActivate ? "Activate" : "Deactivate"}
+          </Button>
+        </div>
+      )}
 
       <Dialog open={editing} onClose={closeEdit} title="Edit partner">
         {editing && <PartnerForm directoryId={directoryId} partner={partner} onDone={closeEdit} />}

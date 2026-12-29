@@ -143,13 +143,14 @@ export function HospitalForm({ hospital, listed, states }: { hospital?: ManagedH
         ))}
       </datalist>
 
-      <Section title="Hospital login" description="The hospital signs in to its own dashboard with this account.">
+      <Section title="Hospital login" description={hospital?.is_main_admin ? "This is your own login. Change its email or password in the Hospital Dashboard, under Profile & Settings." : "The hospital signs in to its own dashboard with this account."}>
         <TextField
           label="Login email *"
           name="email"
           type="email"
           autoComplete="off"
           required
+          readOnly={hospital?.is_main_admin}
           defaultValue={value("email", hospital?.email)}
           error={errors.email}
           disabled={isPending}

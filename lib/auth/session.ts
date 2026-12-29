@@ -10,7 +10,8 @@ import { fetchCurrentHospital } from "@/features/hospital-portal/api/hospitalPor
 import type { CurrentHospital } from "@/features/hospital-portal/types/hospitalPortal";
 import { DjangoApiError } from "@/lib/api/django";
 
-import { ACCESS_COOKIE } from "./cookies";
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "./cookies";
+import { getTokenRoles } from "./jwt";
 
 /** Where to send someone whose session can't be used any more. */
 export const SESSION_EXPIRED_URL = "/api/auth/session-expired";
@@ -53,6 +54,15 @@ export const getHospitalSession = cache(() => verify(fetchCurrentHospital));
 
 /** Main Admin session, memoised per request. */
 export const getMainAdminSession = cache(() => verify(fetchCurrentMainAdmin));
+
+/**
+ * Whether to offer the dashboard switcher: this account is a hospital and a
+ * Main Admin. Read from the same token as proxy.ts, so both always agree.
+ */
+export async function hasBothDashboards(): Promise<boolean> {
+  const roles = getTokenRoles((await cookies()).get(REFRESH_COOKIE)?.value);
+  return roles.includes("hospital") && roles.includes("main_admin");
+}
 
 /** For Super Admin Server Components. */
 export async function requireSuperAdmin(): Promise<AdminUser> {
